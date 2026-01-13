@@ -71,10 +71,13 @@ export type CharacterSheet = {
   otherTraits: OtherTraitItem[];
   road: {
     path: string;
-    rating: DotValue;
+    rating: TenValue;
     aura: string;
   };
-  willpower: TenValue;
+  willpower: {
+    permanent: TenValue;
+    current: TenValue;
+  };
   bloodPool: {
     current: number;
     max: number;
@@ -186,7 +189,10 @@ export const defaultSheet = (): CharacterSheet => ({
     rating: 0,
     aura: "",
   },
-  willpower: 0,
+  willpower: {
+    permanent: 0,
+    current: 0,
+  },
   bloodPool: {
     current: 0,
     max: 20,
@@ -199,12 +205,50 @@ export const defaultSheet = (): CharacterSheet => ({
 
 export const coerceSheet = (maybe: unknown): CharacterSheet => {
   if (!maybe || typeof maybe !== "object") return defaultSheet();
-  const s = maybe as Partial<CharacterSheet> & { otherTraits?: unknown };
+  const s = maybe as Partial<CharacterSheet> & {
+    otherTraits?: unknown;
+    willpower?: unknown;
+  };
 
-  const base = { ...defaultSheet(), ...(s as Partial<CharacterSheet>) } as CharacterSheet;
+  const base = {
+    ...defaultSheet(),
+    ...(s as Partial<CharacterSheet>),
+  } as CharacterSheet;
   base.otherTraits = coerceOtherTraits(s.otherTraits);
+  base.willpower = coerceWillpower(s.willpower);
   if (!s.meta || s.meta.version !== 1) return base;
   return base;
+};
+
+const clampTen = (n: number): TenValue =>
+  Math.max(0, Math.min(10, Math.round(n))) as TenValue;
+
+const coerceWillpower = (maybe: unknown): CharacterSheet["willpower"] => {
+  // Back-compat: older schema stored a single TenValue.
+  if (typeof maybe === "number" && Number.isFinite(maybe)) {
+    const v = clampTen(maybe);
+    return { permanent: v, current: v };
+  }
+
+  if (maybe && typeof maybe === "object") {
+    const obj = maybe as Record<string, unknown>;
+    const permRaw = obj.permanent;
+    const curRaw = obj.current;
+
+    const permanent =
+      typeof permRaw === "number" && Number.isFinite(permRaw)
+        ? clampTen(permRaw)
+        : 0;
+    const currentUnclamped =
+      typeof curRaw === "number" && Number.isFinite(curRaw)
+        ? clampTen(curRaw)
+        : permanent;
+    const current = Math.min(currentUnclamped, permanent) as TenValue;
+
+    return { permanent, current };
+  }
+
+  return defaultSheet().willpower;
 };
 
 const coerceOtherTraits = (maybe: unknown): OtherTraitItem[] => {
@@ -216,9 +260,7 @@ const coerceOtherTraits = (maybe: unknown): OtherTraitItem[] => {
         const name = typeof obj.name === "string" ? obj.name : "";
         const dotsRaw = obj.dots;
         const dotsNum =
-          typeof dotsRaw === "number" && Number.isFinite(dotsRaw)
-            ? dotsRaw
-            : 0;
+          typeof dotsRaw === "number" && Number.isFinite(dotsRaw) ? dotsRaw : 0;
         const dots = Math.max(0, Math.min(5, Math.round(dotsNum))) as DotValue;
         return { name, dots };
       })

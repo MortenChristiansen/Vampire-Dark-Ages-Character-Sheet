@@ -110,7 +110,10 @@ export default function App() {
     }));
   };
 
-  const setOtherTrait = (idx: number, next: Partial<CharacterSheet["otherTraits"][number]>) => {
+  const setOtherTrait = (
+    idx: number,
+    next: Partial<CharacterSheet["otherTraits"][number]>
+  ) => {
     setSheet((s) => {
       const copy = [...s.otherTraits];
       const prev = copy[idx];
@@ -575,9 +578,15 @@ export default function App() {
                   </div>
 
                   <DotRating
-                    ariaLabel={it.name?.trim().length ? it.name : `Other trait ${idx + 1}`}
+                    ariaLabel={
+                      it.name?.trim().length
+                        ? it.name
+                        : `Other trait ${idx + 1}`
+                    }
                     value={it.dots}
-                    onChange={(v) => setOtherTrait(idx, { dots: v as DotValue })}
+                    onChange={(v) =>
+                      setOtherTrait(idx, { dots: v as DotValue })
+                    }
                   />
                 </div>
               ))}
@@ -614,13 +623,14 @@ export default function App() {
               </label>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold">Rating</span>
-                <DotRating
+                <SquareRating
                   ariaLabel="Road rating"
                   value={sheet.road.rating}
+                  max={10}
                   onChange={(v) =>
                     setSheet((s) => ({
                       ...s,
-                      road: { ...s.road, rating: v as DotValue },
+                      road: { ...s.road, rating: v as TenValue },
                     }))
                   }
                 />
@@ -643,14 +653,53 @@ export default function App() {
                 <div className="mb-1 text-center text-sm font-bold tracking-wide">
                   WILLPOWER
                 </div>
-                <SquareRating
-                  ariaLabel="Willpower"
-                  value={sheet.willpower}
-                  max={10}
-                  onChange={(v) =>
-                    setSheet((s) => ({ ...s, willpower: v as TenValue }))
-                  }
-                />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold">Permanent</span>
+                    <SquareRating
+                      ariaLabel="Willpower (permanent)"
+                      value={sheet.willpower.permanent}
+                      max={10}
+                      onChange={(v) =>
+                        setSheet((s) => {
+                          const permanent = v as TenValue;
+                          const current = Math.min(
+                            s.willpower.current,
+                            permanent
+                          ) as TenValue;
+                          return {
+                            ...s,
+                            willpower: { permanent, current },
+                          };
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold">Current</span>
+                    <SquareRating
+                      ariaLabel="Willpower (current)"
+                      value={sheet.willpower.current}
+                      max={10}
+                      onChange={(v) =>
+                        setSheet((s) => {
+                          const next = Math.min(
+                            v,
+                            s.willpower.permanent
+                          ) as TenValue;
+                          return {
+                            ...s,
+                            willpower: {
+                              ...s.willpower,
+                              current: next,
+                            },
+                          };
+                        })
+                      }
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="border-t border-zinc-200 pt-3">
