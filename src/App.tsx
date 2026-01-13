@@ -724,6 +724,9 @@ export default function App() {
                     }))
                   }
                 />
+                <div className="mt-1 text-center text-xs text-zinc-500">
+                  {sheet.bloodPool.current}
+                </div>
               </div>
             </div>
           </section>
@@ -754,7 +757,6 @@ export default function App() {
                     className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
                     aria-label={`${row.label} damage type`}
                     value={sheet.health.damage[row.key]}
-                    disabled={row.key === "healthy"}
                     onChange={(e) =>
                       setHealthDamage(row.key, e.target.value as DamageState)
                     }
