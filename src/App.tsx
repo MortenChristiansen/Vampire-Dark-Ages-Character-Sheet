@@ -474,8 +474,9 @@ export default function App() {
             </div>
             {sheet.advantages.disciplines.map((it, idx) => (
               <AbilityRow
-                key={it.label}
+                key={idx}
                 item={it}
+                labelEditable
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.advantages.disciplines];
@@ -496,8 +497,9 @@ export default function App() {
             </div>
             {sheet.advantages.backgrounds.map((it, idx) => (
               <AbilityRow
-                key={it.label}
+                key={idx}
                 item={it}
+                labelEditable
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.advantages.backgrounds];

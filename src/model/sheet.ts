@@ -96,6 +96,9 @@ const ability = (label: string): AbilityItem => ({
   dots: 0,
 });
 
+const blankAbilityList = (count: number): AbilityItem[] =>
+  Array.from({ length: count }, () => ability(""));
+
 export const defaultSheet = (): CharacterSheet => ({
   meta: { version: 1 },
   header: {
@@ -165,20 +168,8 @@ export const defaultSheet = (): CharacterSheet => ({
     ],
   },
   advantages: {
-    disciplines: [
-      ability("Fortitude"),
-      ability("Potence"),
-      ability("Celerity"),
-      ability("Dominate"),
-      ability("Presence"),
-    ],
-    backgrounds: [
-      ability("Retainers"),
-      ability("Resources"),
-      ability("Mentor"),
-      ability("Herd"),
-      ability("Influence"),
-    ],
+    disciplines: blankAbilityList(5),
+    backgrounds: blankAbilityList(5),
     virtues: {
       conscience: ability("Conscience/Conviction"),
       selfControl: ability("Self-Control/Instinct"),
@@ -226,11 +217,52 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
     ...defaultSheet(),
     ...(s as Partial<CharacterSheet>),
   } as CharacterSheet;
+
+  // Ensure these are fixed-length editable lists.
+  base.advantages = {
+    ...base.advantages,
+    disciplines: coerceFixedAbilityList(s.advantages?.disciplines, 5),
+    backgrounds: coerceFixedAbilityList(s.advantages?.backgrounds, 5),
+  };
+
   base.otherTraits = coerceOtherTraits(s.otherTraits);
   base.willpower = coerceWillpower(s.willpower);
   base.health = coerceHealth(s.health);
   if (!s.meta || s.meta.version !== 1) return base;
   return base;
+};
+
+const coerceFixedAbilityList = (maybe: unknown, count: number): AbilityItem[] => {
+  const blanks = blankAbilityList(count);
+  if (!Array.isArray(maybe)) return blanks;
+
+  const out: AbilityItem[] = [];
+  for (let i = 0; i < count; i++) {
+    const raw = maybe[i];
+    if (!raw || typeof raw !== "object") {
+      out.push(blanks[i] ?? ability(""));
+      continue;
+    }
+
+    const obj = raw as Record<string, unknown>;
+    const label = typeof obj.label === "string" ? obj.label : "";
+    const specialty = typeof obj.specialty === "string" ? obj.specialty : "";
+    const dotsRaw = obj.dots;
+    const dotsNum = typeof dotsRaw === "number" ? dotsRaw : 0;
+    const dots: DotValue =
+      dotsNum === 0 ||
+      dotsNum === 1 ||
+      dotsNum === 2 ||
+      dotsNum === 3 ||
+      dotsNum === 4 ||
+      dotsNum === 5
+        ? dotsNum
+        : 0;
+
+    out.push({ label, specialty, dots });
+  }
+
+  return out;
 };
 
 const HEALTH_ORDER: HealthLevel[] = [
