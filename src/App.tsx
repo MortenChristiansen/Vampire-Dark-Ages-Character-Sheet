@@ -501,6 +501,7 @@ export default function App() {
                 key={idx}
                 item={it}
                 labelEditable
+                showSpecialty={false}
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.advantages.backgrounds];
