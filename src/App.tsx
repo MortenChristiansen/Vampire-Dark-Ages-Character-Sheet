@@ -151,38 +151,38 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-100 p-4 text-zinc-900">
+    <div className="min-h-screen bg-zinc-950 p-4 text-zinc-100">
       <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold">
             Vampire: The Dark Ages — Character Sheet
           </div>
-          <div className="text-xs text-zinc-600">
+          <div className="text-xs text-zinc-400">
             File:{" "}
-            <span className="font-medium text-zinc-800">
+            <span className="font-medium text-zinc-200">
               {openedName ?? "(not saved)"}{" "}
             </span>
             <span className="ml-2">Status: {status}</span>
             {lastError ? (
-              <span className="ml-2 text-red-700">({lastError})</span>
+              <span className="ml-2 text-red-400">({lastError})</span>
             ) : null}
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
-            className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
             onClick={openFile}
           >
             Open
           </button>
           <button
-            className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
             onClick={saveAs}
           >
             Save As
           </button>
           <button
-            className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
             onClick={newSheet}
           >
             New
@@ -190,10 +190,10 @@ export default function App() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl rounded border border-zinc-300 bg-white p-4 shadow-sm">
+      <div className="mx-auto max-w-6xl rounded border border-zinc-700 bg-zinc-900 p-4 shadow-sm shadow-black/30">
         <div className="mb-3 text-center">
           <div className="text-2xl font-bold tracking-wide">VAMPIRE</div>
-          <div className="text-sm font-semibold tracking-widest text-zinc-700">
+          <div className="text-sm font-semibold tracking-widest text-zinc-400">
             THE DARK AGES
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="my-4 border-t border-zinc-300" />
+        <div className="my-4 border-t border-zinc-700" />
 
         <div className="mb-1 text-center text-lg font-bold tracking-wide">
           ATTRIBUTES
@@ -391,7 +391,7 @@ export default function App() {
           </section>
         </div>
 
-        <div className="my-4 border-t border-zinc-300" />
+        <div className="my-4 border-t border-zinc-700" />
 
         <div className="mb-1 text-center text-lg font-bold tracking-wide">
           ABILITIES
@@ -462,7 +462,7 @@ export default function App() {
           </section>
         </div>
 
-        <div className="my-4 border-t border-zinc-300" />
+        <div className="my-4 border-t border-zinc-700" />
 
         <div className="mb-1 text-center text-lg font-bold tracking-wide">
           ADVANTAGES
@@ -477,6 +477,7 @@ export default function App() {
                 key={idx}
                 item={it}
                 labelEditable
+                showSpecialty={false}
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.advantages.disciplines];
@@ -553,7 +554,7 @@ export default function App() {
           </section>
         </div>
 
-        <div className="my-4 border-t border-zinc-300" />
+        <div className="my-4 border-t border-zinc-700" />
 
         <div className="grid gap-4 md:grid-cols-3">
           <section className="md:col-span-1">
@@ -568,7 +569,7 @@ export default function App() {
                 >
                   <div className="flex items-center gap-2">
                     <input
-                      className="w-full rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
+                      className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                       value={it.name}
                       placeholder="Trait name"
                       onChange={(e) =>
@@ -576,7 +577,7 @@ export default function App() {
                       }
                     />
                     <button
-                      className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-700"
+                      className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-800"
                       type="button"
                       onClick={() => removeOtherTrait(idx)}
                       aria-label={`Remove other trait ${idx + 1}`}
@@ -602,7 +603,7 @@ export default function App() {
 
               <div className="pt-1">
                 <button
-                  className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                  className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
                   type="button"
                   onClick={addOtherTrait}
                 >
@@ -618,9 +619,9 @@ export default function App() {
             </div>
             <div className="space-y-3">
               <label className="grid grid-cols-[90px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Path</span>
+                <span className="text-xs font-semibold text-zinc-300">Path</span>
                 <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
+                  className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                   value={sheet.road.path}
                   onChange={(e) =>
                     setSheet((s) => ({
@@ -631,7 +632,7 @@ export default function App() {
                 />
               </label>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold">Rating</span>
+                <span className="text-xs font-semibold text-zinc-300">Rating</span>
                 <SquareRating
                   ariaLabel="Road rating"
                   value={sheet.road.rating}
@@ -645,9 +646,9 @@ export default function App() {
                 />
               </div>
               <label className="grid grid-cols-[90px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Aura</span>
+                <span className="text-xs font-semibold text-zinc-300">Aura</span>
                 <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
+                  className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                   value={sheet.road.aura}
                   onChange={(e) =>
                     setSheet((s) => ({
@@ -658,13 +659,15 @@ export default function App() {
                 />
               </label>
 
-              <div className="border-t border-zinc-200 pt-3">
+              <div className="border-t border-zinc-700 pt-3">
                 <div className="mb-1 text-center text-sm font-bold tracking-wide">
                   WILLPOWER
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold">Permanent</span>
+                    <span className="text-xs font-semibold text-zinc-300">
+                      Permanent
+                    </span>
                     <SquareRating
                       ariaLabel="Willpower (permanent)"
                       value={sheet.willpower.permanent}
@@ -686,7 +689,9 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold">Current</span>
+                    <span className="text-xs font-semibold text-zinc-300">
+                      Current
+                    </span>
                     <SquareRating
                       ariaLabel="Willpower (current)"
                       value={sheet.willpower.current}
@@ -711,7 +716,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="border-t border-zinc-200 pt-3">
+              <div className="border-t border-zinc-700 pt-3">
                 <div className="mb-1 text-center text-sm font-bold tracking-wide">
                   BLOOD POOL
                 </div>
@@ -726,7 +731,7 @@ export default function App() {
                     }))
                   }
                 />
-                <div className="mt-1 text-center text-xs text-zinc-500">
+                <div className="mt-1 text-center text-xs text-zinc-400">
                   {sheet.bloodPool.current}
                 </div>
               </div>
@@ -754,18 +759,16 @@ export default function App() {
                   className="grid grid-cols-[1fr_40px_70px] items-center gap-2 rounded px-1 py-1"
                 >
                   <span className="text-sm">{row.label}</span>
-                  <span className="text-xs text-zinc-600">{row.penalty}</span>
+                  <span className="text-xs text-zinc-400">{row.penalty}</span>
                   <select
-                    className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+                    className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-zinc-100"
                     aria-label={`${row.label} damage type`}
                     value={sheet.health.damage[row.key]}
                     onChange={(e) =>
                       setHealthDamage(row.key, e.target.value as DamageState)
                     }
                   >
-                    <option value="none">
-                      —
-                    </option>
+                    <option value="none">—</option>
                     <option value="regular">/</option>
                     <option value="aggravated">X</option>
                   </select>
@@ -773,12 +776,12 @@ export default function App() {
               ))}
             </div>
 
-            <div className="mt-4 border-t border-zinc-200 pt-3">
+            <div className="mt-4 border-t border-zinc-700 pt-3">
               <div className="mb-2 text-center text-sm font-bold tracking-wide">
                 WEAKNESS
               </div>
               <textarea
-                className="h-24 w-full resize-none rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
+                className="h-24 w-full resize-none rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                 value={sheet.weakness}
                 onChange={(e) =>
                   setSheet((s) => ({ ...s, weakness: e.target.value }))

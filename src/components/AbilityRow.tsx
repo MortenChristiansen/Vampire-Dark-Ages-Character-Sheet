@@ -6,6 +6,7 @@ type Props = {
   onChange: (next: AbilityItem) => void;
   labelEditable?: boolean;
   labelPlaceholder?: string;
+  showSpecialty?: boolean;
   onRemove?: () => void;
 };
 
@@ -14,6 +15,7 @@ export default function AbilityRow({
   onChange,
   labelEditable,
   labelPlaceholder,
+  showSpecialty = true,
   onRemove,
 }: Props) {
   const gridCols = onRemove
@@ -27,20 +29,24 @@ export default function AbilityRow({
           <div className="flex items-baseline gap-2">
             {labelEditable ? (
               <input
-                className="min-w-0 flex-1 rounded border border-zinc-200 bg-white px-1 py-0.5 text-sm text-zinc-900"
+                className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-800 px-1 py-0.5 text-sm text-zinc-100 placeholder:text-zinc-500"
                 placeholder={labelPlaceholder}
                 value={item.label}
                 onChange={(e) => onChange({ ...item, label: e.target.value })}
               />
             ) : (
-              <div className="truncate text-sm text-zinc-900">{item.label}</div>
+              <div className="truncate text-sm text-zinc-100">{item.label}</div>
             )}
-            <input
-              className="min-w-0 flex-1 rounded border border-zinc-200 bg-sky-100 px-1 py-0.5 text-[11px] text-zinc-900"
-              placeholder="specialty"
-              value={item.specialty}
-              onChange={(e) => onChange({ ...item, specialty: e.target.value })}
-            />
+            {showSpecialty ? (
+              <input
+                className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-800 px-1 py-0.5 text-[11px] text-zinc-100 placeholder:text-zinc-500"
+                placeholder="specialty"
+                value={item.specialty}
+                onChange={(e) =>
+                  onChange({ ...item, specialty: e.target.value })
+                }
+              />
+            ) : null}
           </div>
         </div>
       </div>
@@ -56,7 +62,7 @@ export default function AbilityRow({
       {onRemove ? (
         <button
           type="button"
-          className="justify-self-end rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+          className="justify-self-end rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-100 hover:bg-zinc-800"
           onClick={onRemove}
         >
           Remove

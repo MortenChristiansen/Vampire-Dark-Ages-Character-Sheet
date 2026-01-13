@@ -232,7 +232,10 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
   return base;
 };
 
-const coerceFixedAbilityList = (maybe: unknown, count: number): AbilityItem[] => {
+const coerceFixedAbilityList = (
+  maybe: unknown,
+  count: number
+): AbilityItem[] => {
   const blanks = blankAbilityList(count);
   if (!Array.isArray(maybe)) return blanks;
 
