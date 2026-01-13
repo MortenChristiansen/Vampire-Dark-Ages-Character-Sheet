@@ -3,6 +3,14 @@ export type OpenedFile = {
   name: string;
 };
 
+type PickerAccept = Record<string, string[]>;
+type PickerType = { description?: string; accept: PickerAccept };
+type OpenPickerOptions = { multiple?: boolean; types?: PickerType[] };
+type SavePickerOptions = {
+  suggestedName?: string;
+  types?: PickerType[];
+};
+
 export const isFileSystemAccessSupported = (): boolean => {
   return typeof window !== "undefined" && "showOpenFilePicker" in window;
 };
@@ -15,7 +23,13 @@ export const openJsonFile = async (): Promise<{
     throw new Error("File System Access API is not supported in this browser.");
   }
 
-  const [handle] = await (window as any).showOpenFilePicker({
+  const picker = window as unknown as {
+    showOpenFilePicker: (
+      options: OpenPickerOptions
+    ) => Promise<FileSystemFileHandle[]>;
+  };
+
+  const [handle] = await picker.showOpenFilePicker({
     multiple: false,
     types: [
       {
@@ -61,7 +75,13 @@ export const saveJsonFileAs = async (
     );
   }
 
-  const handle = await (window as any).showSaveFilePicker({
+  const picker = window as unknown as {
+    showSaveFilePicker: (
+      options: SavePickerOptions
+    ) => Promise<FileSystemFileHandle>;
+  };
+
+  const handle = await picker.showSaveFilePicker({
     suggestedName,
     types: [
       {

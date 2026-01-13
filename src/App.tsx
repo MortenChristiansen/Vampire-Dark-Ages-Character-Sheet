@@ -10,6 +10,7 @@ import {
   type CharacterSheet,
   type DotValue,
   type HealthLevel,
+  type TenValue,
 } from "./model/sheet";
 
 const prettyJson = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
@@ -29,6 +30,7 @@ export default function App() {
   const saveTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setStatus((s) => (s === "idle" ? "idle" : "dirty"));
     if (!fileHandle) return;
 
@@ -48,7 +50,6 @@ export default function App() {
     return () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serialized, fileHandle]);
 
   const openFile = async () => {
@@ -109,14 +110,30 @@ export default function App() {
     }));
   };
 
-  const setOther = (
-    key: keyof CharacterSheet["otherTraits"],
-    value: string
-  ) => {
+  const setOtherTrait = (idx: number, next: Partial<CharacterSheet["otherTraits"][number]>) => {
+    setSheet((s) => {
+      const copy = [...s.otherTraits];
+      const prev = copy[idx];
+      if (!prev) return s;
+      copy[idx] = { ...prev, ...next };
+      return { ...s, otherTraits: copy };
+    });
+  };
+
+  const addOtherTrait = () => {
     setSheet((s) => ({
       ...s,
-      otherTraits: { ...s.otherTraits, [key]: value },
+      otherTraits: [...s.otherTraits, { name: "", dots: 0 }],
     }));
+  };
+
+  const removeOtherTrait = (idx: number) => {
+    setSheet((s) => {
+      const copy = [...s.otherTraits];
+      if (idx < 0 || idx >= copy.length) return s;
+      copy.splice(idx, 1);
+      return { ...s, otherTraits: copy };
+    });
   };
 
   const setHealth = (level: HealthLevel) => {
@@ -532,83 +549,48 @@ export default function App() {
               OTHER TRAITS
             </div>
             <div className="space-y-2">
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Heraldry</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.heraldry}
-                  onChange={(e) => setOther("heraldry", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Cainite Lore</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.cainiteLore}
-                  onChange={(e) => setOther("cainiteLore", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Blush of Health</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.blushOfHealth}
-                  onChange={(e) => setOther("blushOfHealth", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Permanent Wound</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.permanentWound}
-                  onChange={(e) => setOther("permanentWound", e.target.value)}
-                />
-              </label>
+              {sheet.otherTraits.map((it, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-[1fr_auto] items-center gap-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      className="w-full rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
+                      value={it.name}
+                      placeholder="Trait name"
+                      onChange={(e) =>
+                        setOtherTrait(idx, { name: e.target.value })
+                      }
+                    />
+                    <button
+                      className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-700"
+                      type="button"
+                      onClick={() => removeOtherTrait(idx)}
+                      aria-label={`Remove other trait ${idx + 1}`}
+                      title="Remove"
+                    >
+                      ×
+                    </button>
+                  </div>
 
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Auspice</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.auspice}
-                  onChange={(e) => setOther("auspice", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">
-                  Alternative Identity
-                </span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.alternativeIdentity}
-                  onChange={(e) =>
-                    setOther("alternativeIdentity", e.target.value)
-                  }
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Domain Security</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.domainSecurity}
-                  onChange={(e) => setOther("domainSecurity", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Allies</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.allies}
-                  onChange={(e) => setOther("allies", e.target.value)}
-                />
-              </label>
-              <label className="grid grid-cols-[140px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold">Status</span>
-                <input
-                  className="rounded border border-zinc-300 bg-sky-100 px-2 py-1 text-sm"
-                  value={sheet.otherTraits.status}
-                  onChange={(e) => setOther("status", e.target.value)}
-                />
-              </label>
+                  <DotRating
+                    ariaLabel={it.name?.trim().length ? it.name : `Other trait ${idx + 1}`}
+                    value={it.dots}
+                    onChange={(v) => setOtherTrait(idx, { dots: v as DotValue })}
+                  />
+                </div>
+              ))}
+
+              <div className="pt-1">
+                <button
+                  className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                  type="button"
+                  onClick={addOtherTrait}
+                >
+                  Add trait
+                </button>
+              </div>
             </div>
           </section>
 
@@ -666,7 +648,7 @@ export default function App() {
                   value={sheet.willpower}
                   max={10}
                   onChange={(v) =>
-                    setSheet((s) => ({ ...s, willpower: v as any }))
+                    setSheet((s) => ({ ...s, willpower: v as TenValue }))
                   }
                 />
               </div>

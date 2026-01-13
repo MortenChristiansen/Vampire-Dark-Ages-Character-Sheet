@@ -17,6 +17,11 @@ export type AbilityItem = {
   dots: DotValue;
 };
 
+export type OtherTraitItem = {
+  name: string;
+  dots: DotValue;
+};
+
 export type CharacterSheet = {
   meta: {
     version: 1;
@@ -63,17 +68,7 @@ export type CharacterSheet = {
       courage: AbilityItem;
     };
   };
-  otherTraits: {
-    heraldry: string;
-    cainiteLore: string;
-    blushOfHealth: string;
-    permanentWound: string;
-    auspice: string;
-    alternativeIdentity: string;
-    domainSecurity: string;
-    allies: string;
-    status: string;
-  };
+  otherTraits: OtherTraitItem[];
   road: {
     path: string;
     rating: DotValue;
@@ -185,17 +180,7 @@ export const defaultSheet = (): CharacterSheet => ({
       courage: ability("Courage"),
     },
   },
-  otherTraits: {
-    heraldry: "",
-    cainiteLore: "",
-    blushOfHealth: "",
-    permanentWound: "",
-    auspice: "",
-    alternativeIdentity: "",
-    domainSecurity: "",
-    allies: "",
-    status: "",
-  },
+  otherTraits: [],
   road: {
     path: "",
     rating: 0,
@@ -214,8 +199,53 @@ export const defaultSheet = (): CharacterSheet => ({
 
 export const coerceSheet = (maybe: unknown): CharacterSheet => {
   if (!maybe || typeof maybe !== "object") return defaultSheet();
-  const s = maybe as Partial<CharacterSheet>;
-  if (!s.meta || s.meta.version !== 1)
-    return { ...defaultSheet(), ...(s as any) };
-  return { ...defaultSheet(), ...(s as any) };
+  const s = maybe as Partial<CharacterSheet> & { otherTraits?: unknown };
+
+  const base = { ...defaultSheet(), ...(s as Partial<CharacterSheet>) } as CharacterSheet;
+  base.otherTraits = coerceOtherTraits(s.otherTraits);
+  if (!s.meta || s.meta.version !== 1) return base;
+  return base;
+};
+
+const coerceOtherTraits = (maybe: unknown): OtherTraitItem[] => {
+  if (Array.isArray(maybe)) {
+    return maybe
+      .map((it): OtherTraitItem | null => {
+        if (!it || typeof it !== "object") return null;
+        const obj = it as Record<string, unknown>;
+        const name = typeof obj.name === "string" ? obj.name : "";
+        const dotsRaw = obj.dots;
+        const dotsNum =
+          typeof dotsRaw === "number" && Number.isFinite(dotsRaw)
+            ? dotsRaw
+            : 0;
+        const dots = Math.max(0, Math.min(5, Math.round(dotsNum))) as DotValue;
+        return { name, dots };
+      })
+      .filter((x): x is OtherTraitItem => !!x);
+  }
+
+  // Back-compat: previous schema stored otherTraits as a fixed object of strings.
+  if (maybe && typeof maybe === "object") {
+    const o = maybe as Record<string, unknown>;
+    const from = (key: string): OtherTraitItem | null => {
+      const raw = o[key];
+      const val = typeof raw === "string" ? raw.trim() : "";
+      if (!val.length) return null;
+      return { name: val, dots: 0 };
+    };
+    return [
+      from("heraldry"),
+      from("cainiteLore"),
+      from("blushOfHealth"),
+      from("permanentWound"),
+      from("auspice"),
+      from("alternativeIdentity"),
+      from("domainSecurity"),
+      from("allies"),
+      from("status"),
+    ].filter((x): x is OtherTraitItem => !!x);
+  }
+
+  return defaultSheet().otherTraits;
 };
