@@ -11,6 +11,8 @@ export type HealthLevel =
   | "crippled"
   | "incapacitated";
 
+export type DamageState = "none" | "regular" | "aggravated";
+
 export type AbilityItem = {
   label: string;
   specialty: string;
@@ -83,7 +85,7 @@ export type CharacterSheet = {
     max: number;
   };
   health: {
-    level: HealthLevel;
+    damage: Record<HealthLevel, DamageState>;
   };
   weakness: string;
 };
@@ -198,7 +200,16 @@ export const defaultSheet = (): CharacterSheet => ({
     max: 20,
   },
   health: {
-    level: "healthy",
+    damage: {
+      healthy: "none",
+      bruised: "none",
+      hurt: "none",
+      injured: "none",
+      wounded: "none",
+      mauled: "none",
+      crippled: "none",
+      incapacitated: "none",
+    },
   },
   weakness: "",
 });
@@ -208,6 +219,7 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
   const s = maybe as Partial<CharacterSheet> & {
     otherTraits?: unknown;
     willpower?: unknown;
+    health?: unknown;
   };
 
   const base = {
@@ -216,8 +228,55 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
   } as CharacterSheet;
   base.otherTraits = coerceOtherTraits(s.otherTraits);
   base.willpower = coerceWillpower(s.willpower);
+  base.health = coerceHealth(s.health);
   if (!s.meta || s.meta.version !== 1) return base;
   return base;
+};
+
+const HEALTH_ORDER: HealthLevel[] = [
+  "healthy",
+  "bruised",
+  "hurt",
+  "injured",
+  "wounded",
+  "mauled",
+  "crippled",
+  "incapacitated",
+];
+
+const coerceHealth = (maybe: unknown): CharacterSheet["health"] => {
+  const defaults = defaultSheet().health;
+
+  if (!maybe || typeof maybe !== "object") return defaults;
+  const obj = maybe as Record<string, unknown>;
+
+  // New schema: { damage: { [level]: state } }
+  if (obj.damage && typeof obj.damage === "object") {
+    const dmg = obj.damage as Record<string, unknown>;
+    const next = { ...defaults.damage };
+    for (const level of HEALTH_ORDER) {
+      const raw = dmg[level];
+      if (raw === "none" || raw === "regular" || raw === "aggravated") {
+        next[level] = raw;
+      }
+    }
+    return { damage: next };
+  }
+
+  // Back-compat: previous schema stored the currently selected health level.
+  if (typeof obj.level === "string") {
+    const level = obj.level as HealthLevel;
+    const idx = HEALTH_ORDER.indexOf(level);
+    if (idx <= 0) return defaults;
+
+    const next = { ...defaults.damage };
+    for (let i = 1; i <= idx; i++) {
+      next[HEALTH_ORDER[i]] = "regular";
+    }
+    return { damage: next };
+  }
+
+  return defaults;
 };
 
 const clampTen = (n: number): TenValue =>

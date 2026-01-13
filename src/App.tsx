@@ -8,6 +8,7 @@ import {
   coerceSheet,
   defaultSheet,
   type CharacterSheet,
+  type DamageState,
   type DotValue,
   type HealthLevel,
   type TenValue,
@@ -139,8 +140,14 @@ export default function App() {
     });
   };
 
-  const setHealth = (level: HealthLevel) => {
-    setSheet((s) => ({ ...s, health: { level } }));
+  const setHealthDamage = (level: HealthLevel, state: DamageState) => {
+    setSheet((s) => ({
+      ...s,
+      health: {
+        ...s.health,
+        damage: { ...s.health.damage, [level]: state },
+      },
+    }));
   };
 
   return (
@@ -728,7 +735,6 @@ export default function App() {
             <div className="space-y-1">
               {(
                 [
-                  { key: "healthy", label: "Healthy", penalty: "" },
                   { key: "bruised", label: "Bruised", penalty: "-0" },
                   { key: "hurt", label: "Hurt", penalty: "-1" },
                   { key: "injured", label: "Injured", penalty: "-1" },
@@ -740,16 +746,25 @@ export default function App() {
               ).map((row) => (
                 <label
                   key={row.key}
-                  className="grid grid-cols-[1fr_40px_24px] items-center gap-2 rounded px-1 py-1"
+                  className="grid grid-cols-[1fr_40px_70px] items-center gap-2 rounded px-1 py-1"
                 >
                   <span className="text-sm">{row.label}</span>
                   <span className="text-xs text-zinc-600">{row.penalty}</span>
-                  <input
-                    type="radio"
-                    name="health"
-                    checked={sheet.health.level === row.key}
-                    onChange={() => setHealth(row.key)}
-                  />
+                  <select
+                    className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+                    aria-label={`${row.label} damage type`}
+                    value={sheet.health.damage[row.key]}
+                    disabled={row.key === "healthy"}
+                    onChange={(e) =>
+                      setHealthDamage(row.key, e.target.value as DamageState)
+                    }
+                  >
+                    <option value="none">
+                      —
+                    </option>
+                    <option value="regular">/</option>
+                    <option value="aggravated">X</option>
+                  </select>
                 </label>
               ))}
             </div>
