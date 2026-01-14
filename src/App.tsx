@@ -177,6 +177,22 @@ export default function App() {
     }));
   };
 
+  const MajorHeader = ({ title }: { title: string }) => (
+    <div className="my-4 flex items-center gap-3">
+      <div className="h-px flex-1 bg-zinc-700" />
+      <div className="text-center text-lg font-bold tracking-wide">{title}</div>
+      <div className="h-px flex-1 bg-zinc-700" />
+    </div>
+  );
+
+  const ColumnHeader = ({ title }: { title: string }) => (
+    <div className="mb-2 flex items-center gap-2">
+      <div className="h-px flex-1 bg-zinc-800" />
+      <div className="text-center text-sm font-bold tracking-wide">{title}</div>
+      <div className="h-px flex-1 bg-zinc-800" />
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-zinc-950 p-4 text-zinc-100">
       <div
@@ -195,7 +211,7 @@ export default function App() {
         onFocusCapture={() => setTopBarOpen(true)}
       >
         <div className="border-b border-zinc-800 bg-zinc-950/80 shadow-md shadow-black/40 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-2 px-4 py-2">
             <div className="min-w-0">
               <div className="text-sm font-semibold">
                 Vampire: The Dark Ages — Character Sheet
@@ -235,7 +251,7 @@ export default function App() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl rounded border border-zinc-700 bg-zinc-900 p-4 shadow-sm shadow-black/30">
+      <div className="mx-auto max-w-[980px] rounded border border-zinc-700 bg-zinc-900 p-4 shadow-sm shadow-black/30">
         <div className="mb-3 text-center">
           <div className="text-2xl font-bold tracking-wide">VAMPIRE</div>
           <div className="text-sm font-semibold tracking-widest text-zinc-400">
@@ -243,7 +259,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-y-3 gap-x-10 md:grid-cols-3">
           <div className="space-y-2">
             <Field
               label="NAME"
@@ -297,16 +313,10 @@ export default function App() {
           </div>
         </div>
 
-        <div className="my-4 border-t border-zinc-700" />
-
-        <div className="mb-1 text-center text-lg font-bold tracking-wide">
-          ATTRIBUTES
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <MajorHeader title="ATTRIBUTES" />
+        <div className="grid gap-y-3 gap-x-10 md:grid-cols-3">
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              PHYSICAL
-            </div>
+            <ColumnHeader title="PHYSICAL" />
             <div className="space-y-1">
               <AbilityRow
                 item={sheet.attributes.physical.strength}
@@ -348,9 +358,7 @@ export default function App() {
           </section>
 
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              SOCIAL
-            </div>
+            <ColumnHeader title="SOCIAL" />
             <div className="space-y-1">
               <AbilityRow
                 item={sheet.attributes.social.charisma}
@@ -392,9 +400,7 @@ export default function App() {
           </section>
 
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              MENTAL
-            </div>
+            <ColumnHeader title="MENTAL" />
             <div className="space-y-1">
               <AbilityRow
                 item={sheet.attributes.mental.perception}
@@ -436,16 +442,10 @@ export default function App() {
           </section>
         </div>
 
-        <div className="my-4 border-t border-zinc-700" />
-
-        <div className="mb-1 text-center text-lg font-bold tracking-wide">
-          ABILITIES
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <MajorHeader title="ABILITIES" />
+        <div className="grid gap-y-3 gap-x-10 md:grid-cols-3">
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              TALENTS
-            </div>
+            <ColumnHeader title="TALENTS" />
             {sheet.abilities.talents.map((it, idx) => (
               <AbilityRow
                 key={it.label}
@@ -464,9 +464,7 @@ export default function App() {
             ))}
           </section>
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              SKILLS
-            </div>
+            <ColumnHeader title="SKILLS" />
             {sheet.abilities.skills.map((it, idx) => (
               <AbilityRow
                 key={it.label}
@@ -485,9 +483,7 @@ export default function App() {
             ))}
           </section>
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              KNOWLEDGES
-            </div>
+            <ColumnHeader title="KNOWLEDGES" />
             {sheet.abilities.knowledges.map((it, idx) => (
               <AbilityRow
                 key={it.label}
@@ -507,16 +503,10 @@ export default function App() {
           </section>
         </div>
 
-        <div className="my-4 border-t border-zinc-700" />
-
-        <div className="mb-1 text-center text-lg font-bold tracking-wide">
-          ADVANTAGES
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <MajorHeader title="ADVANTAGES" />
+        <div className="grid gap-y-3 gap-x-10 md:grid-cols-3">
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              DISCIPLINES
-            </div>
+            <ColumnHeader title="DISCIPLINES" />
             {sheet.advantages.disciplines.map((it, idx) => (
               <AbilityRow
                 key={idx}
@@ -538,9 +528,7 @@ export default function App() {
           </section>
 
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              BACKGROUNDS
-            </div>
+            <ColumnHeader title="BACKGROUNDS" />
             {sheet.advantages.backgrounds.map((it, idx) => (
               <AbilityRow
                 key={idx}
@@ -562,9 +550,7 @@ export default function App() {
           </section>
 
           <section>
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
-              VIRTUES
-            </div>
+            <ColumnHeader title="VIRTUES" />
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-sm">
@@ -602,7 +588,7 @@ export default function App() {
 
         <div className="my-4 border-t border-zinc-700" />
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-y-4 gap-x-10 md:grid-cols-3">
           <section className="md:col-span-1">
             <div className="mb-2 text-center text-sm font-bold tracking-wide">
               OTHER TRAITS

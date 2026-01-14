@@ -7,7 +7,7 @@ type Props = {
 
 export default function Field({ label, value, onChange, placeholder }: Props) {
   return (
-    <label className="grid grid-cols-[120px_1fr] items-center gap-2">
+    <label className="grid grid-cols-[88px_1fr] items-center gap-2">
       <span className="text-xs font-semibold tracking-wide text-zinc-300">
         {label}
       </span>
