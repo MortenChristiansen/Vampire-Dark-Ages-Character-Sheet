@@ -5,7 +5,7 @@
 This repo is a **Vampire: The Dark Ages character sheet** web app.
 
 - UI: single-page React app that renders a full character sheet and allows editing fields and ratings.
-- Storage: reads/writes the character sheet as **JSON** using the browser **File System Access API** when available.
+- Storage: reads/writes the character sheet as **JSON** using the browser **File System Access API** (required for **Open**). **Save As** falls back to a download when the save picker is unavailable.
 - Output format: pretty-printed JSON (2-space indent, trailing newline).
 
 ## Tech stack
@@ -27,10 +27,14 @@ This repo is a **Vampire: The Dark Ages character sheet** web app.
 
 ### File open/save
 
-- **Open**: prompts for a `.json` file and loads it into state.
+- **Open**: prompts for a `.json` file and loads it into state (requires the File System Access API; there is no non-FSA open fallback).
 - **Save**:
   - When a file is opened via the File System Access API, edits are **auto-saved** to the same file (debounced ~200ms).
-  - **Save As** always prompts for a new file when the save picker exists; if not, it falls back to triggering a download.
+  - **Save As** always prompts for a new file when the save picker exists; if not, it triggers a download and surfaces a non-fatal warning.
+
+### Bookmarks
+
+When a sheet is opened or saved, the app stores a bookmark (file handle + name) in IndexedDB and writes the bookmark id to the URL query string (`?sheet=...`) so it can attempt to reopen the same file on reload.
 
 ### Status
 
@@ -50,7 +54,7 @@ The character sheet schema is defined in `src/model/sheet.ts`:
 
 - `CharacterSheet` is the canonical type.
 - `defaultSheet()` produces a complete sheet with defaults.
-- `coerceSheet()` merges incoming JSON with defaults and expects `meta.version === 1`.
+- `coerceSheet()` merges incoming JSON with defaults and normalizes legacy shapes (currently: `otherTraits`, `health`, `willpower`). The canonical schema is `meta.version === 1`; other versions currently have no migration logic.
 
 If you add fields:
 
@@ -68,6 +72,7 @@ If you add fields:
   - `SquareRating.tsx`: N-square rating control
   - `AbilityRow.tsx`: label + specialty + dot rating
 - `src/lib/fileSystem.ts`: File System Access API helpers and fallback download behavior.
+- `src/lib/bookmarks.ts`: bookmark persistence (IndexedDB).
 
 ## Project conventions (for humans and AI agents)
 
