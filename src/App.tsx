@@ -187,8 +187,14 @@ export default function App() {
     </div>
   );
 
-  const ColumnHeader = ({ title }: { title: string }) => (
-    <div className="mb-2 flex items-center gap-2">
+  const ColumnHeader = ({
+    title,
+    className,
+  }: {
+    title: string;
+    className?: string;
+  }) => (
+    <div className={"mb-2 flex items-center gap-2 " + (className ?? "")}>
       <div className="h-px flex-1 bg-zinc-800" />
       <div className="font-eagle text-center text-sm font-normal tracking-wide">
         {title}
@@ -454,8 +460,10 @@ export default function App() {
             <ColumnHeader title="TALENTS" />
             {sheet.abilities.talents.map((it, idx) => (
               <AbilityRow
-                key={it.label}
+                key={idx}
                 item={it}
+                labelEditable={idx >= 10 || it.label.trim().length === 0}
+                labelPlaceholder={idx >= 10 ? "New talent" : undefined}
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.abilities.talents];
@@ -473,8 +481,10 @@ export default function App() {
             <ColumnHeader title="SKILLS" />
             {sheet.abilities.skills.map((it, idx) => (
               <AbilityRow
-                key={it.label}
+                key={idx}
                 item={it}
+                labelEditable={idx >= 10 || it.label.trim().length === 0}
+                labelPlaceholder={idx >= 10 ? "New skill" : undefined}
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.abilities.skills];
@@ -492,8 +502,10 @@ export default function App() {
             <ColumnHeader title="KNOWLEDGES" />
             {sheet.abilities.knowledges.map((it, idx) => (
               <AbilityRow
-                key={it.label}
+                key={idx}
                 item={it}
+                labelEditable={idx >= 10 || it.label.trim().length === 0}
+                labelPlaceholder={idx >= 10 ? "New knowledge" : undefined}
                 onChange={(next) =>
                   setSheet((s) => {
                     const copy = [...s.abilities.knowledges];
@@ -596,9 +608,7 @@ export default function App() {
 
         <div className="grid gap-y-4 gap-x-10 md:grid-cols-3">
           <section className="md:col-span-1">
-            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
-              OTHER TRAITS
-            </div>
+            <ColumnHeader title="OTHER TRAITS" />
             <div className="space-y-2">
               {sheet.otherTraits.map((it, idx) => (
                 <div
@@ -632,9 +642,7 @@ export default function App() {
           </section>
 
           <section className="md:col-span-1">
-            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
-              ROAD
-            </div>
+            <ColumnHeader title="ROAD" />
             <div className="space-y-3">
               <label className="grid grid-cols-[90px_1fr] items-center gap-2">
                 <span className="text-xs font-semibold text-zinc-300">
@@ -684,9 +692,7 @@ export default function App() {
               </label>
 
               <div className="border-t border-zinc-700 pt-3">
-                <div className="font-eagle mb-1 text-center text-sm font-normal tracking-wide">
-                  WILLPOWER
-                </div>
+                <ColumnHeader title="WILLPOWER" className="mb-1" />
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-zinc-300">
@@ -741,9 +747,7 @@ export default function App() {
               </div>
 
               <div className="border-t border-zinc-700 pt-3">
-                <div className="font-eagle mb-1 text-center text-sm font-normal tracking-wide">
-                  BLOOD POOL
-                </div>
+                <ColumnHeader title="BLOOD POOL" className="mb-1" />
                 <SquareRating
                   ariaLabel="Blood pool"
                   value={sheet.bloodPool.current}
@@ -763,9 +767,7 @@ export default function App() {
           </section>
 
           <section className="md:col-span-1">
-            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
-              HEALTH
-            </div>
+            <ColumnHeader title="HEALTH" />
             <div className="space-y-1">
               {(
                 [
@@ -801,9 +803,7 @@ export default function App() {
             </div>
 
             <div className="mt-4 border-t border-zinc-700 pt-3">
-              <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
-                WEAKNESS
-              </div>
+              <ColumnHeader title="WEAKNESS" />
               <textarea
                 className="h-12 w-full resize-none rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                 value={sheet.weakness}

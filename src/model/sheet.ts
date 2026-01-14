@@ -144,6 +144,8 @@ export const defaultSheet = (): CharacterSheet => ({
       ability("Leadership"),
       ability("Legerdemain"),
       ability("Subterfuge"),
+      ability(""),
+      ability(""),
     ],
     skills: [
       ability("Animal Ken"),
@@ -156,6 +158,8 @@ export const defaultSheet = (): CharacterSheet => ({
       ability("Ride"),
       ability("Stealth"),
       ability("Survival"),
+      ability(""),
+      ability(""),
     ],
     knowledges: [
       ability("Academics"),
@@ -168,11 +172,13 @@ export const defaultSheet = (): CharacterSheet => ({
       ability("Politics"),
       ability("Seneschal"),
       ability("Theology"),
+      ability(""),
+      ability(""),
     ],
   },
   advantages: {
-      disciplines: blankAbilityList(7),
-      backgrounds: blankAbilityList(7),
+    disciplines: blankAbilityList(7),
+    backgrounds: blankAbilityList(7),
     virtues: {
       conscience: ability("Conscience/Conviction"),
       selfControl: ability("Self-Control/Instinct"),
@@ -222,10 +228,17 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
   } as CharacterSheet;
 
   // Ensure these are fixed-length editable lists.
+  base.abilities = {
+    ...base.abilities,
+    talents: coerceFixedAbilityList(s.abilities?.talents, 12),
+    skills: coerceFixedAbilityList(s.abilities?.skills, 12),
+    knowledges: coerceFixedAbilityList(s.abilities?.knowledges, 12),
+  };
+
   base.advantages = {
     ...base.advantages,
-      disciplines: coerceFixedAbilityList(s.advantages?.disciplines, 7),
-      backgrounds: coerceFixedAbilityList(s.advantages?.backgrounds, 7),
+    disciplines: coerceFixedAbilityList(s.advantages?.disciplines, 7),
+    backgrounds: coerceFixedAbilityList(s.advantages?.backgrounds, 7),
   };
 
   base.otherTraits = coerceFixedOtherTraits(s.otherTraits, 10);
