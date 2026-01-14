@@ -36,7 +36,15 @@ This repo is a **Vampire: The Dark Ages character sheet** web app.
 
 The app tracks a small save state machine: `idle | dirty | saving | saved | error`.
 
-## Data model
+## Reference JSON format
+
+This repo includes a complete reference sheet JSON file that exercises the full schema:
+
+- `reference-sheet.v1.json`
+
+All changes to the sheet schema and persistence format must remain **backwards compatible** with this reference format (and with any legacy formats already supported by `coerceSheet()`).
+
+If a requested change would break backwards compatibility (i.e. the current app would no longer be able to load `reference-sheet.v1.json` without losing meaning), **stop and ask the user for direction** before making the breaking change.
 
 The character sheet schema is defined in `src/model/sheet.ts`:
 

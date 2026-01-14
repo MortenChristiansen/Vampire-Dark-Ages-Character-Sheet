@@ -1,0 +1,418 @@
+{
+  "meta": {
+    "version": 1
+  },
+  "header": {
+    "name": "Sir Alaric of Rouen",
+    "player": "Reference Player",
+    "chronicle": "Ashes of the Anjou",
+    "nature": "Architect",
+    "demeanor": "Bon Vivant",
+    "concept": "Knight-scholar vampire",
+    "clan": "Ventrue",
+    "generation": "10th",
+    "sire": "Dame Ysabeau de Valois"
+  },
+  "attributes": {
+    "physical": {
+      "strength": {
+        "label": "Strength",
+        "specialty": "Wrestling",
+        "dots": 3
+      },
+      "dexterity": {
+        "label": "Dexterity",
+        "specialty": "Swordplay",
+        "dots": 4
+      },
+      "stamina": {
+        "label": "Stamina",
+        "specialty": "Endurance",
+        "dots": 3
+      }
+    },
+    "social": {
+      "charisma": {
+        "label": "Charisma",
+        "specialty": "Commanding presence",
+        "dots": 4
+      },
+      "manipulation": {
+        "label": "Manipulation",
+        "specialty": "Court intrigue",
+        "dots": 3
+      },
+      "appearance": {
+        "label": "Appearance",
+        "specialty": "Noble bearing",
+        "dots": 2
+      }
+    },
+    "mental": {
+      "perception": {
+        "label": "Perception",
+        "specialty": "Ambushes",
+        "dots": 3
+      },
+      "intelligence": {
+        "label": "Intelligence",
+        "specialty": "History",
+        "dots": 4
+      },
+      "wits": {
+        "label": "Wits",
+        "specialty": "Tactics",
+        "dots": 3
+      }
+    }
+  },
+  "abilities": {
+    "talents": [
+      {
+        "label": "Alertness",
+        "specialty": "Night watch",
+        "dots": 3
+      },
+      {
+        "label": "Athletics",
+        "specialty": "Climbing",
+        "dots": 2
+      },
+      {
+        "label": "Awareness",
+        "specialty": "The unseen",
+        "dots": 2
+      },
+      {
+        "label": "Brawl",
+        "specialty": "Grapples",
+        "dots": 2
+      },
+      {
+        "label": "Empathy",
+        "specialty": "Spotting lies",
+        "dots": 3
+      },
+      {
+        "label": "Expression",
+        "specialty": "Oratory",
+        "dots": 2
+      },
+      {
+        "label": "Intimidation",
+        "specialty": "Nobles",
+        "dots": 3
+      },
+      {
+        "label": "Leadership",
+        "specialty": "Battlefield orders",
+        "dots": 4
+      },
+      {
+        "label": "Legerdemain",
+        "specialty": "Concealment",
+        "dots": 1
+      },
+      {
+        "label": "Subterfuge",
+        "specialty": "Half-truths",
+        "dots": 3
+      },
+      {
+        "label": "Streetwise",
+        "specialty": "Smugglers",
+        "dots": 1
+      },
+      {
+        "label": "Carousing",
+        "specialty": "Feasts",
+        "dots": 2
+      }
+    ],
+    "skills": [
+      {
+        "label": "Animal Ken",
+        "specialty": "Horses",
+        "dots": 1
+      },
+      {
+        "label": "Archery",
+        "specialty": "Shortbow",
+        "dots": 2
+      },
+      {
+        "label": "Commerce",
+        "specialty": "Appraisal",
+        "dots": 2
+      },
+      {
+        "label": "Crafts",
+        "specialty": "Armor repair",
+        "dots": 2
+      },
+      {
+        "label": "Etiquette",
+        "specialty": "High court",
+        "dots": 4
+      },
+      {
+        "label": "Melee",
+        "specialty": "Longsword",
+        "dots": 4
+      },
+      {
+        "label": "Performance",
+        "specialty": "Storytelling",
+        "dots": 1
+      },
+      {
+        "label": "Ride",
+        "specialty": "Warhorse",
+        "dots": 3
+      },
+      {
+        "label": "Stealth",
+        "specialty": "Stalking",
+        "dots": 2
+      },
+      {
+        "label": "Survival",
+        "specialty": "Wilderness travel",
+        "dots": 2
+      },
+      {
+        "label": "Sailing",
+        "specialty": "River barges",
+        "dots": 1
+      },
+      {
+        "label": "Siegecraft",
+        "specialty": "Fortifications",
+        "dots": 1
+      }
+    ],
+    "knowledges": [
+      {
+        "label": "Academics",
+        "specialty": "Latin",
+        "dots": 3
+      },
+      {
+        "label": "Enigmas",
+        "specialty": "Riddles",
+        "dots": 2
+      },
+      {
+        "label": "Hearth Wisdom",
+        "specialty": "Herbal remedies",
+        "dots": 2
+      },
+      {
+        "label": "Investigation",
+        "specialty": "Interrogation",
+        "dots": 2
+      },
+      {
+        "label": "Law",
+        "specialty": "Feudal rights",
+        "dots": 3
+      },
+      {
+        "label": "Medicine",
+        "specialty": "Battlefield triage",
+        "dots": 1
+      },
+      {
+        "label": "Occult",
+        "specialty": "Cainite lore",
+        "dots": 2
+      },
+      {
+        "label": "Politics",
+        "specialty": "Vassalage",
+        "dots": 3
+      },
+      {
+        "label": "Seneschal",
+        "specialty": "Estate management",
+        "dots": 2
+      },
+      {
+        "label": "Theology",
+        "specialty": "Scholastic debate",
+        "dots": 2
+      },
+      {
+        "label": "Astronomy",
+        "specialty": "Calendars",
+        "dots": 1
+      },
+      {
+        "label": "Genealogy",
+        "specialty": "Noble lineages",
+        "dots": 2
+      }
+    ]
+  },
+  "advantages": {
+    "disciplines": [
+      {
+        "label": "Dominate",
+        "specialty": "Command",
+        "dots": 3
+      },
+      {
+        "label": "Fortitude",
+        "specialty": "Stoicism",
+        "dots": 2
+      },
+      {
+        "label": "Presence",
+        "specialty": "Awe",
+        "dots": 2
+      },
+      {
+        "label": "Auspex",
+        "specialty": "Premonitions",
+        "dots": 1
+      },
+      {
+        "label": "Celerity",
+        "specialty": "Reflexes",
+        "dots": 1
+      },
+      {
+        "label": "Animalism",
+        "specialty": "Calming beasts",
+        "dots": 0
+      },
+      {
+        "label": "Obfuscate",
+        "specialty": "Vanishing",
+        "dots": 0
+      }
+    ],
+    "backgrounds": [
+      {
+        "label": "Allies",
+        "specialty": "Guild contacts",
+        "dots": 2
+      },
+      {
+        "label": "Resources",
+        "specialty": "Land rents",
+        "dots": 3
+      },
+      {
+        "label": "Retainers",
+        "specialty": "Squire",
+        "dots": 2
+      },
+      {
+        "label": "Status",
+        "specialty": "Local court",
+        "dots": 2
+      },
+      {
+        "label": "Herd",
+        "specialty": "Monastery",
+        "dots": 1
+      },
+      {
+        "label": "Influence",
+        "specialty": "Town council",
+        "dots": 2
+      },
+      {
+        "label": "Haven",
+        "specialty": "Stone keep",
+        "dots": 3
+      }
+    ],
+    "virtues": {
+      "conscience": {
+        "label": "Conscience/Conviction",
+        "specialty": "Mercy",
+        "dots": 3
+      },
+      "selfControl": {
+        "label": "Self-Control/Instinct",
+        "specialty": "Hunger",
+        "dots": 2
+      },
+      "courage": {
+        "label": "Courage",
+        "specialty": "Facing fire",
+        "dots": 4
+      }
+    }
+  },
+  "otherTraits": [
+    {
+      "name": "Merits: Enchanting Voice",
+      "dots": 2
+    },
+    {
+      "name": "Flaws: Dark Secret",
+      "dots": 2
+    },
+    {
+      "name": "Rituals: None",
+      "dots": 0
+    },
+    {
+      "name": "Contacts: Scribe",
+      "dots": 1
+    },
+    {
+      "name": "Contacts: Smuggler",
+      "dots": 1
+    },
+    {
+      "name": "Equipment: Mail hauberk",
+      "dots": 0
+    },
+    {
+      "name": "Equipment: Signet ring",
+      "dots": 0
+    },
+    {
+      "name": "Languages: Latin, Norman",
+      "dots": 0
+    },
+    {
+      "name": "Reputation: Honorable",
+      "dots": 1
+    },
+    {
+      "name": "Notes: Owes boons to the Prince",
+      "dots": 0
+    }
+  ],
+  "road": {
+    "path": "Road of Humanity",
+    "rating": 7,
+    "aura": "Pale amber with crimson flecks"
+  },
+  "willpower": {
+    "permanent": 6,
+    "current": 4
+  },
+  "bloodPool": {
+    "current": 12,
+    "max": 15
+  },
+  "health": {
+    "damage": {
+      "healthy": "none",
+      "bruised": "regular",
+      "hurt": "regular",
+      "injured": "none",
+      "wounded": "aggravated",
+      "mauled": "none",
+      "crippled": "none",
+      "incapacitated": "none"
+    }
+  },
+  "weakness": "Ventrue: refuses to feed from anyone but nobility and clergy; gains stains when forced."
+}
