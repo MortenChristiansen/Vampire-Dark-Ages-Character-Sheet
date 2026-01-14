@@ -16,7 +16,9 @@ export default function DotRating({
   const safeValue = Math.max(0, Math.min(max, value));
 
   return (
-    <div className={"flex items-center gap-1" + (disabled ? " opacity-60" : "")}>
+    <div
+      className={"flex items-center gap-1" + (disabled ? " opacity-60" : "")}
+    >
       {Array.from({ length: max }, (_, i) => {
         const idx = i + 1;
         const checked = idx <= safeValue;

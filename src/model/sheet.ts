@@ -99,6 +99,9 @@ const ability = (label: string): AbilityItem => ({
 const blankAbilityList = (count: number): AbilityItem[] =>
   Array.from({ length: count }, () => ability(""));
 
+const blankOtherTraitList = (count: number): OtherTraitItem[] =>
+  Array.from({ length: count }, () => ({ name: "", dots: 0 }));
+
 export const defaultSheet = (): CharacterSheet => ({
   meta: { version: 1 },
   header: {
@@ -168,15 +171,15 @@ export const defaultSheet = (): CharacterSheet => ({
     ],
   },
   advantages: {
-    disciplines: blankAbilityList(5),
-    backgrounds: blankAbilityList(5),
+      disciplines: blankAbilityList(7),
+      backgrounds: blankAbilityList(7),
     virtues: {
       conscience: ability("Conscience/Conviction"),
       selfControl: ability("Self-Control/Instinct"),
       courage: ability("Courage"),
     },
   },
-  otherTraits: [],
+  otherTraits: blankOtherTraitList(10),
   road: {
     path: "",
     rating: 0,
@@ -221,15 +224,73 @@ export const coerceSheet = (maybe: unknown): CharacterSheet => {
   // Ensure these are fixed-length editable lists.
   base.advantages = {
     ...base.advantages,
-    disciplines: coerceFixedAbilityList(s.advantages?.disciplines, 5),
-    backgrounds: coerceFixedAbilityList(s.advantages?.backgrounds, 5),
+      disciplines: coerceFixedAbilityList(s.advantages?.disciplines, 7),
+      backgrounds: coerceFixedAbilityList(s.advantages?.backgrounds, 7),
   };
 
-  base.otherTraits = coerceOtherTraits(s.otherTraits);
+  base.otherTraits = coerceFixedOtherTraits(s.otherTraits, 10);
   base.willpower = coerceWillpower(s.willpower);
   base.health = coerceHealth(s.health);
   if (!s.meta || s.meta.version !== 1) return base;
   return base;
+};
+
+const coerceFixedOtherTraits = (
+  maybe: unknown,
+  count: number
+): OtherTraitItem[] => {
+  const blanks = blankOtherTraitList(count);
+
+  if (Array.isArray(maybe)) {
+    const parsed = maybe
+      .map((it): OtherTraitItem | null => {
+        if (!it || typeof it !== "object") return null;
+        const obj = it as Record<string, unknown>;
+        const name = typeof obj.name === "string" ? obj.name : "";
+        const dotsRaw = obj.dots;
+        const dotsNum =
+          typeof dotsRaw === "number" && Number.isFinite(dotsRaw) ? dotsRaw : 0;
+        const dots = Math.max(0, Math.min(5, Math.round(dotsNum))) as DotValue;
+        return { name, dots };
+      })
+      .filter((x): x is OtherTraitItem => !!x);
+
+    const out = [...blanks];
+    for (let i = 0; i < count; i++) {
+      if (parsed[i]) out[i] = parsed[i];
+    }
+    return out;
+  }
+
+  // Back-compat: previous schema stored otherTraits as a fixed object of strings.
+  if (maybe && typeof maybe === "object") {
+    const o = maybe as Record<string, unknown>;
+    const from = (key: string): string => {
+      const raw = o[key];
+      const val = typeof raw === "string" ? raw.trim() : "";
+      return val;
+    };
+
+    const legacy = [
+      from("heraldry"),
+      from("cainiteLore"),
+      from("blushOfHealth"),
+      from("permanentWound"),
+      from("auspice"),
+      from("alternativeIdentity"),
+      from("domainSecurity"),
+      from("allies"),
+      from("status"),
+    ].filter((v) => v.length);
+
+    const out = [...blanks];
+    for (let i = 0; i < Math.min(count, legacy.length); i++) {
+      out[i] = { name: legacy[i] ?? "", dots: 0 };
+    }
+    return out;
+  }
+
+  return blanks;
 };
 
 const coerceFixedAbilityList = (
@@ -345,43 +406,4 @@ const coerceWillpower = (maybe: unknown): CharacterSheet["willpower"] => {
   return defaultSheet().willpower;
 };
 
-const coerceOtherTraits = (maybe: unknown): OtherTraitItem[] => {
-  if (Array.isArray(maybe)) {
-    return maybe
-      .map((it): OtherTraitItem | null => {
-        if (!it || typeof it !== "object") return null;
-        const obj = it as Record<string, unknown>;
-        const name = typeof obj.name === "string" ? obj.name : "";
-        const dotsRaw = obj.dots;
-        const dotsNum =
-          typeof dotsRaw === "number" && Number.isFinite(dotsRaw) ? dotsRaw : 0;
-        const dots = Math.max(0, Math.min(5, Math.round(dotsNum))) as DotValue;
-        return { name, dots };
-      })
-      .filter((x): x is OtherTraitItem => !!x);
-  }
-
-  // Back-compat: previous schema stored otherTraits as a fixed object of strings.
-  if (maybe && typeof maybe === "object") {
-    const o = maybe as Record<string, unknown>;
-    const from = (key: string): OtherTraitItem | null => {
-      const raw = o[key];
-      const val = typeof raw === "string" ? raw.trim() : "";
-      if (!val.length) return null;
-      return { name: val, dots: 0 };
-    };
-    return [
-      from("heraldry"),
-      from("cainiteLore"),
-      from("blushOfHealth"),
-      from("permanentWound"),
-      from("auspice"),
-      from("alternativeIdentity"),
-      from("domainSecurity"),
-      from("allies"),
-      from("status"),
-    ].filter((x): x is OtherTraitItem => !!x);
-  }
-
-  return defaultSheet().otherTraits;
-};
+// (otherTraits coercion is now handled by coerceFixedOtherTraits)

@@ -22,6 +22,7 @@ export default function App() {
     null
   );
   const [sheet, setSheet] = useState<CharacterSheet>(() => defaultSheet());
+  const [topBarOpen, setTopBarOpen] = useState(false);
   const [status, setStatus] = useState<
     "idle" | "dirty" | "saving" | "saved" | "error"
   >("idle");
@@ -29,6 +30,8 @@ export default function App() {
 
   const serialized = useMemo(() => prettyJson(sheet), [sheet]);
   const saveTimer = useRef<number | null>(null);
+  const topBarHover = useRef(false);
+  const topBarHideTimer = useRef<number | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -52,6 +55,46 @@ export default function App() {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
     };
   }, [serialized, fileHandle]);
+
+  useEffect(() => {
+    const OPEN_Y = 8;
+    const CLOSE_Y = 140;
+    const HIDE_DELAY_MS = 150;
+
+    const show = () => {
+      if (topBarHideTimer.current) {
+        window.clearTimeout(topBarHideTimer.current);
+        topBarHideTimer.current = null;
+      }
+      setTopBarOpen(true);
+    };
+
+    const scheduleHide = () => {
+      if (topBarHideTimer.current) window.clearTimeout(topBarHideTimer.current);
+      topBarHideTimer.current = window.setTimeout(() => {
+        if (!topBarHover.current) setTopBarOpen(false);
+      }, HIDE_DELAY_MS);
+    };
+
+    const onMove = (e: MouseEvent) => {
+      if (e.clientY <= OPEN_Y) {
+        show();
+        return;
+      }
+      if (!topBarHover.current && e.clientY >= CLOSE_Y) {
+        scheduleHide();
+      }
+    };
+
+    window.addEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      if (topBarHideTimer.current) {
+        window.clearTimeout(topBarHideTimer.current);
+        topBarHideTimer.current = null;
+      }
+    };
+  }, []);
 
   const openFile = async () => {
     try {
@@ -124,22 +167,6 @@ export default function App() {
     });
   };
 
-  const addOtherTrait = () => {
-    setSheet((s) => ({
-      ...s,
-      otherTraits: [...s.otherTraits, { name: "", dots: 0 }],
-    }));
-  };
-
-  const removeOtherTrait = (idx: number) => {
-    setSheet((s) => {
-      const copy = [...s.otherTraits];
-      if (idx < 0 || idx >= copy.length) return s;
-      copy.splice(idx, 1);
-      return { ...s, otherTraits: copy };
-    });
-  };
-
   const setHealthDamage = (level: HealthLevel, state: DamageState) => {
     setSheet((s) => ({
       ...s,
@@ -152,41 +179,59 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-zinc-950 p-4 text-zinc-100">
-      <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="text-sm font-semibold">
-            Vampire: The Dark Ages — Character Sheet
+      <div
+        className={
+          "fixed inset-x-0 top-0 z-50 transform-gpu transition-transform duration-200 ease-out " +
+          (topBarOpen ? "translate-y-0" : "-translate-y-full")
+        }
+        onMouseEnter={() => {
+          topBarHover.current = true;
+          setTopBarOpen(true);
+        }}
+        onMouseLeave={() => {
+          topBarHover.current = false;
+          setTopBarOpen(false);
+        }}
+        onFocusCapture={() => setTopBarOpen(true)}
+      >
+        <div className="border-b border-zinc-800 bg-zinc-950/80 shadow-md shadow-black/40 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">
+                Vampire: The Dark Ages — Character Sheet
+              </div>
+              <div className="text-xs text-zinc-400">
+                File:{" "}
+                <span className="font-medium text-zinc-200">
+                  {openedName ?? "(not saved)"}{" "}
+                </span>
+                <span className="ml-2">Status: {status}</span>
+                {lastError ? (
+                  <span className="ml-2 text-red-400">({lastError})</span>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
+                onClick={openFile}
+              >
+                Open
+              </button>
+              <button
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
+                onClick={saveAs}
+              >
+                Save As
+              </button>
+              <button
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
+                onClick={newSheet}
+              >
+                New
+              </button>
+            </div>
           </div>
-          <div className="text-xs text-zinc-400">
-            File:{" "}
-            <span className="font-medium text-zinc-200">
-              {openedName ?? "(not saved)"}{" "}
-            </span>
-            <span className="ml-2">Status: {status}</span>
-            {lastError ? (
-              <span className="ml-2 text-red-400">({lastError})</span>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
-            onClick={openFile}
-          >
-            Open
-          </button>
-          <button
-            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
-            onClick={saveAs}
-          >
-            Save As
-          </button>
-          <button
-            className="rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
-            onClick={newSheet}
-          >
-            New
-          </button>
         </div>
       </div>
 
@@ -572,20 +617,10 @@ export default function App() {
                     <input
                       className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                       value={it.name}
-                      placeholder="Trait name"
                       onChange={(e) =>
                         setOtherTrait(idx, { name: e.target.value })
                       }
                     />
-                    <button
-                      className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-800"
-                      type="button"
-                      onClick={() => removeOtherTrait(idx)}
-                      aria-label={`Remove other trait ${idx + 1}`}
-                      title="Remove"
-                    >
-                      ×
-                    </button>
                   </div>
 
                   <DotRating
@@ -601,16 +636,6 @@ export default function App() {
                   />
                 </div>
               ))}
-
-              <div className="pt-1">
-                <button
-                  className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 hover:bg-zinc-800"
-                  type="button"
-                  onClick={addOtherTrait}
-                >
-                  Add trait
-                </button>
-              </div>
             </div>
           </section>
 
@@ -620,7 +645,9 @@ export default function App() {
             </div>
             <div className="space-y-3">
               <label className="grid grid-cols-[90px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold text-zinc-300">Path</span>
+                <span className="text-xs font-semibold text-zinc-300">
+                  Path
+                </span>
                 <input
                   className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                   value={sheet.road.path}
@@ -633,7 +660,9 @@ export default function App() {
                 />
               </label>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-300">Rating</span>
+                <span className="text-xs font-semibold text-zinc-300">
+                  Rating
+                </span>
                 <SquareRating
                   ariaLabel="Road rating"
                   value={sheet.road.rating}
@@ -647,7 +676,9 @@ export default function App() {
                 />
               </div>
               <label className="grid grid-cols-[90px_1fr] items-center gap-2">
-                <span className="text-xs font-semibold text-zinc-300">Aura</span>
+                <span className="text-xs font-semibold text-zinc-300">
+                  Aura
+                </span>
                 <input
                   className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                   value={sheet.road.aura}
@@ -782,7 +813,7 @@ export default function App() {
                 WEAKNESS
               </div>
               <textarea
-                className="h-24 w-full resize-none rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
+                className="h-12 w-full resize-none rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 placeholder:text-zinc-500"
                 value={sheet.weakness}
                 onChange={(e) =>
                   setSheet((s) => ({ ...s, weakness: e.target.value }))
