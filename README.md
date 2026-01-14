@@ -1,65 +1,76 @@
-# React + TypeScript + Vite
+# Vampire: The Dark Ages — Character Sheet
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A single-page web app for creating and maintaining a **Vampire: The Dark Ages** character sheet.
 
-Currently, two official plugins are available:
+It’s designed to feel like a digital sheet you can keep on disk: you open a JSON sheet file, edit it, and save your changes back to that same file.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What this app does
 
-## React Compiler
+- Lets you fill in and edit a full character sheet (text fields and ratings).
+- Loads and saves character sheets as **.json** files.
+- When your browser supports it, edits are **auto-saved** back to the file you opened.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## How to use it (requirements + starting the app)
 
-Note: This will impact Vite dev & build performances.
+### Requirements
 
-## Expanding the ESLint configuration
+- **Node.js** (includes npm). If you don’t have it installed, install the current LTS version.
+- A modern browser (Chrome/Edge work best for direct file saving).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Start the app
 
-````js
-export default defineConfig([
-  # Vampire: The Dark Ages — Character Sheet
+In a terminal from the project folder:
 
-  Single-page web app for editing a **Vampire: The Dark Ages** character sheet and saving/loading it as **JSON**.
+```bash
+npm install
+npm start
+```
 
-  ## Features
-  - Editable character sheet UI (text fields + dot/square ratings)
-  - Open/save via the browser **File System Access API** (when supported)
-  - Auto-save to the opened file (debounced ~200ms)
-  - `Save As` falls back to a JSON download when save picker is unavailable
+Then open the URL shown in the terminal (usually `http://localhost:5173`).
 
-  ## Getting started
+## Using the app
 
-  ```bash
-  npm install
-  npm run dev
-````
+### Editing
 
-Other commands:
+- Click into any field and type to edit.
+- Use the dot/square controls to set ratings.
 
-- `npm run build` — typecheck + production build
-- `npm run preview` — preview the production build
-- `npm run lint` — lint
+### Character sheet file management
 
-## Data format
+This app treats your character sheet as a JSON file.
 
-The character sheet is stored as pretty-printed JSON (2-space indent, trailing newline).
+#### Open
 
-Schema is defined in `src/model/sheet.ts`:
+1. Use **Open**.
+2. Choose an existing `.json` character sheet file.
+3. The sheet loads into the app and becomes your “current file”.
+4. The url is updated to identify the current file, so you can bookmark the url.
 
-- `CharacterSheet` is the canonical type.
-- `defaultSheet()` generates a complete sheet.
-- `coerceSheet()` merges incoming JSON with defaults and currently expects `meta.version === 1`.
+If you want an example sheet to start from, this repo includes `reference-sheet.v1.json`.
 
-## Code layout
+#### Save (auto-save)
 
-- `src/App.tsx`: main UI + state management + open/save logic
-- `src/components/`: small reusable UI controls (`Field`, `DotRating`, `SquareRating`, `AbilityRow`)
-- `src/lib/fileSystem.ts`: File System Access API helpers + download fallback
-- `src/model/sheet.ts`: schema + defaults/coercion
+If your browser supports the **File System Access API** (commonly Chrome and Edge):
 
-## Notes for contributors (and AI agents)
+- After you open a file, changes are **automatically saved** back to that same file shortly after you edit (debounced).
+- The app also tracks a save status (e.g. saved/saving/error) so you can see what’s happening.
 
-See `AGENTS.md` for project conventions and guidance.
-// Other configs...
+#### Save As
+
+- **Save As** lets you write the current sheet to a new file.
+- If your browser supports a save picker, you’ll be prompted for a location and filename.
+- If not supported, the app will **download** the sheet as a `.json` file instead.
+
+#### Browser support notes
+
+- Some browsers (notably Firefox) don’t support direct “save back to the same file”. In those cases, **Save As** uses the download fallback.
+- Regardless of browser support, the saved result is a human-readable JSON file.
+
+## Troubleshooting
+
+- If `npm install` fails, make sure Node.js is installed and restart your terminal.
+- If **Open/Save** buttons behave differently than expected, try Chrome or Edge for best file support.
+
+## Technical information
+
+For technical information about the applications, see the AGENTS.md file.
