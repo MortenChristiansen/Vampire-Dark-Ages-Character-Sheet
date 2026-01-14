@@ -3,7 +3,14 @@ import AbilityRow from "./components/AbilityRow";
 import DotRating from "./components/DotRating";
 import Field from "./components/Field";
 import SquareRating from "./components/SquareRating";
-import { openJsonFile, saveJsonFile, saveJsonFileAs } from "./lib/fileSystem";
+import {
+  ensureReadWritePermission,
+  openJsonFile,
+  readTextFromHandle,
+  saveJsonFile,
+  saveJsonFileAs,
+} from "./lib/fileSystem";
+import { getBookmark, upsertBookmark } from "./lib/bookmarks";
 import {
   coerceSheet,
   defaultSheet,
@@ -16,11 +23,53 @@ import {
 
 const prettyJson = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
+const getQueryParam = (key: string): string | null => {
+  const url = new URL(window.location.href);
+  return url.searchParams.get(key);
+};
+
+const setQueryParam = (key: string, value: string | null) => {
+  const url = new URL(window.location.href);
+  if (value === null) url.searchParams.delete(key);
+  else url.searchParams.set(key, value);
+  window.history.replaceState({}, "", url.toString());
+};
+
+const MajorHeader = ({ title }: { title: string }) => (
+  <div className="my-4 flex items-center gap-3">
+    <div className="h-px flex-1 bg-zinc-700" />
+    <div className="font-eagle text-center text-lg font-normal tracking-wide">
+      {title}
+    </div>
+    <div className="h-px flex-1 bg-zinc-700" />
+  </div>
+);
+
+const ColumnHeader = ({
+  title,
+  className,
+}: {
+  title: string;
+  className?: string;
+}) => (
+  <div className={"mb-2 flex items-center gap-2 " + (className ?? "")}>
+    <div className="h-px flex-1 bg-zinc-800" />
+    <div className="font-eagle text-center text-sm font-normal tracking-wide">
+      {title}
+    </div>
+    <div className="h-px flex-1 bg-zinc-800" />
+  </div>
+);
+
 export default function App() {
   const [openedName, setOpenedName] = useState<string | null>(null);
   const [fileHandle, setFileHandle] = useState<FileSystemFileHandle | null>(
     null
   );
+  const [bookmarkId, setBookmarkId] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return getQueryParam("sheet");
+  });
   const [sheet, setSheet] = useState<CharacterSheet>(() => defaultSheet());
   const [topBarOpen, setTopBarOpen] = useState(false);
   const [status, setStatus] = useState<
@@ -32,6 +81,57 @@ export default function App() {
   const saveTimer = useRef<number | null>(null);
   const topBarHover = useRef(false);
   const topBarHideTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const sheetId = getQueryParam("sheet");
+    if (!sheetId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const record = await getBookmark(sheetId);
+        if (!record) {
+          if (cancelled) return;
+          setStatus("error");
+          setLastError(
+            "Bookmark not found on this device/browser. Use Open to select the JSON file again."
+          );
+          setBookmarkId(sheetId);
+          return;
+        }
+
+        const ok = await ensureReadWritePermission(record.handle);
+        if (!ok) {
+          if (cancelled) return;
+          setStatus("error");
+          setLastError(
+            "Permission to reopen the bookmarked file was not granted. Click Open to reselect it."
+          );
+          setBookmarkId(sheetId);
+          setOpenedName(record.name);
+          return;
+        }
+
+        const { name, text } = await readTextFromHandle(record.handle);
+        const parsed = text.trim().length ? JSON.parse(text) : {};
+        if (cancelled) return;
+        setSheet(coerceSheet(parsed));
+        setOpenedName(name);
+        setFileHandle(record.handle);
+        setBookmarkId(sheetId);
+        setStatus("saved");
+        setLastError(null);
+      } catch (e) {
+        if (cancelled) return;
+        setStatus("error");
+        setLastError(e instanceof Error ? e.message : String(e));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -103,6 +203,14 @@ export default function App() {
       setSheet(coerceSheet(parsed));
       setOpenedName(file.name);
       setFileHandle(file.handle);
+
+      const nextId = await upsertBookmark(bookmarkId, {
+        name: file.name,
+        handle: file.handle,
+      });
+      setBookmarkId(nextId);
+      setQueryParam("sheet", nextId);
+
       setStatus("saved");
       setLastError(null);
     } catch (e) {
@@ -115,6 +223,8 @@ export default function App() {
     setSheet(defaultSheet());
     setOpenedName(null);
     setFileHandle(null);
+    setBookmarkId(null);
+    setQueryParam("sheet", null);
     setStatus("idle");
     setLastError(null);
   };
@@ -125,6 +235,14 @@ export default function App() {
       const opened = await saveJsonFileAs(name, serialized);
       setOpenedName(opened.name);
       setFileHandle(opened.handle);
+
+      const nextId = await upsertBookmark(bookmarkId, {
+        name: opened.name,
+        handle: opened.handle,
+      });
+      setBookmarkId(nextId);
+      setQueryParam("sheet", nextId);
+
       setStatus("saved");
       setLastError(null);
     } catch (e) {
@@ -176,32 +294,6 @@ export default function App() {
       },
     }));
   };
-
-  const MajorHeader = ({ title }: { title: string }) => (
-    <div className="my-4 flex items-center gap-3">
-      <div className="h-px flex-1 bg-zinc-700" />
-      <div className="font-eagle text-center text-lg font-normal tracking-wide">
-        {title}
-      </div>
-      <div className="h-px flex-1 bg-zinc-700" />
-    </div>
-  );
-
-  const ColumnHeader = ({
-    title,
-    className,
-  }: {
-    title: string;
-    className?: string;
-  }) => (
-    <div className={"mb-2 flex items-center gap-2 " + (className ?? "")}>
-      <div className="h-px flex-1 bg-zinc-800" />
-      <div className="font-eagle text-center text-sm font-normal tracking-wide">
-        {title}
-      </div>
-      <div className="h-px flex-1 bg-zinc-800" />
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-zinc-950 p-4 text-zinc-100">

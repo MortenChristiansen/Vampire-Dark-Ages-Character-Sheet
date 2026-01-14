@@ -3,6 +3,8 @@ export type OpenedFile = {
   name: string;
 };
 
+type PermissionState = "granted" | "denied" | "prompt";
+
 type PickerAccept = Record<string, string[]>;
 type PickerType = { description?: string; accept: PickerAccept };
 type OpenPickerOptions = { multiple?: boolean; types?: PickerType[] };
@@ -46,6 +48,37 @@ export const openJsonFile = async (): Promise<{
     file: { handle, name: file.name },
     text,
   };
+};
+
+export const readTextFromHandle = async (
+  handle: FileSystemFileHandle
+): Promise<{ name: string; text: string }> => {
+  const file = await handle.getFile();
+  return { name: file.name, text: await file.text() };
+};
+
+export const ensureReadWritePermission = async (
+  handle: FileSystemFileHandle
+): Promise<boolean> => {
+  const h = handle as unknown as {
+    queryPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+    requestPermission?: (
+      options: { mode: "readwrite" }
+    ) => Promise<PermissionState>;
+  };
+
+  // If the browser doesn't expose permissions APIs, just try to use the handle.
+  if (!h.queryPermission) return true;
+
+  try {
+    const existing = await h.queryPermission({ mode: "readwrite" });
+    if (existing === "granted") return true;
+    if (!h.requestPermission) return false;
+    const requested = await h.requestPermission({ mode: "readwrite" });
+    return requested === "granted";
+  } catch {
+    return false;
+  }
 };
 
 export const saveJsonFile = async (
