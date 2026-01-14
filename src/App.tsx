@@ -180,7 +180,9 @@ export default function App() {
   const MajorHeader = ({ title }: { title: string }) => (
     <div className="my-4 flex items-center gap-3">
       <div className="h-px flex-1 bg-zinc-700" />
-      <div className="text-center text-lg font-bold tracking-wide">{title}</div>
+      <div className="font-eagle text-center text-lg font-normal tracking-wide">
+        {title}
+      </div>
       <div className="h-px flex-1 bg-zinc-700" />
     </div>
   );
@@ -188,7 +190,9 @@ export default function App() {
   const ColumnHeader = ({ title }: { title: string }) => (
     <div className="mb-2 flex items-center gap-2">
       <div className="h-px flex-1 bg-zinc-800" />
-      <div className="text-center text-sm font-bold tracking-wide">{title}</div>
+      <div className="font-eagle text-center text-sm font-normal tracking-wide">
+        {title}
+      </div>
       <div className="h-px flex-1 bg-zinc-800" />
     </div>
   );
@@ -253,7 +257,9 @@ export default function App() {
 
       <div className="mx-auto max-w-[980px] rounded border border-zinc-700 bg-zinc-900 p-4 shadow-sm shadow-black/30">
         <div className="mb-3 text-center">
-          <div className="text-2xl font-bold tracking-wide">VAMPIRE</div>
+          <div className="font-fleur text-[38px] leading-[42px] font-normal tracking-wide">
+            Vampire
+          </div>
           <div className="text-sm font-semibold tracking-widest text-zinc-400">
             THE DARK AGES
           </div>
@@ -590,7 +596,7 @@ export default function App() {
 
         <div className="grid gap-y-4 gap-x-10 md:grid-cols-3">
           <section className="md:col-span-1">
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
+            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
               OTHER TRAITS
             </div>
             <div className="space-y-2">
@@ -626,7 +632,7 @@ export default function App() {
           </section>
 
           <section className="md:col-span-1">
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
+            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
               ROAD
             </div>
             <div className="space-y-3">
@@ -678,7 +684,7 @@ export default function App() {
               </label>
 
               <div className="border-t border-zinc-700 pt-3">
-                <div className="mb-1 text-center text-sm font-bold tracking-wide">
+                <div className="font-eagle mb-1 text-center text-sm font-normal tracking-wide">
                   WILLPOWER
                 </div>
                 <div className="space-y-2">
@@ -735,7 +741,7 @@ export default function App() {
               </div>
 
               <div className="border-t border-zinc-700 pt-3">
-                <div className="mb-1 text-center text-sm font-bold tracking-wide">
+                <div className="font-eagle mb-1 text-center text-sm font-normal tracking-wide">
                   BLOOD POOL
                 </div>
                 <SquareRating
@@ -757,7 +763,7 @@ export default function App() {
           </section>
 
           <section className="md:col-span-1">
-            <div className="mb-2 text-center text-sm font-bold tracking-wide">
+            <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
               HEALTH
             </div>
             <div className="space-y-1">
@@ -795,7 +801,7 @@ export default function App() {
             </div>
 
             <div className="mt-4 border-t border-zinc-700 pt-3">
-              <div className="mb-2 text-center text-sm font-bold tracking-wide">
+              <div className="font-eagle mb-2 text-center text-sm font-normal tracking-wide">
                 WEAKNESS
               </div>
               <textarea

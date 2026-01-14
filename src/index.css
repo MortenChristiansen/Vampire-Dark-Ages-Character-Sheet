@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Eagle Lake";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Eagle Lake");
+}
+
+@font-face {
+  font-family: "Fleur De Leah";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Fleur De Leah"), local("FleurDeLeah");
+}
+
 html,
 body {
   height: 100%;
